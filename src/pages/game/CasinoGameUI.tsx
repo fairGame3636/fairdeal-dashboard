@@ -608,15 +608,15 @@ const GameDashboard: FC = () => {
                 <div className="p-2 sm:p-6 bg-white rounded-lg shadow-md border border-gray-200">
                     
                     {/* --- ⭐️⭐️⭐️ FIX 1: HEADER LAYOUT FIX ⭐️⭐️⭐️ --- */}
-                    <div className="mb-4 flex flex-col sm:flex-row sm:justify-between sm:items-center space-y-3 sm:space-y-0">
-                        <button 
+                    <div className="mb-4 flex flex-col sm:flex-row sm:justify-end sm:items-center space-y-3 sm:space-y-0">
+{/*                         <button 
                             onClick={handleBack} 
                             // --- FIX: Back button ko sm par auto width diya taaki left align rahe ---
                             className="flex w-full sm:w-auto items-center justify-center gap-1 px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 active:from-green-700 active:to-green-800 text-white font-semibold rounded-lg shadow-md transform transition-all hover:scale-105"
                         >
                             <ChevronLeft size={20} />
                           Back
-                        </button>
+                        </button> */}
                         
                         {/* --- *** 4. UPDATED: Button group ab sirf Admin ko dikhega *** --- */}
                         {isAdmin && (

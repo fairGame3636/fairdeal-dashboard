@@ -295,7 +295,7 @@ function GameHistory() {
         try {
             const response = await ReportService.getRoundDetails(roundId);
             if (response.success && response.data && response.data.data) {
-                
+
                 // Determine the base path from the userRole state
                 let basePath = '';
                 switch(userRole) {
@@ -319,17 +319,22 @@ function GameHistory() {
                 // Construct the final path
                 const navigationPath = `${basePath}/${Strings.GameUI}`;
 
+                // Store round data in sessionStorage for the new tab to access
+                const roundViewData = {
+                    roundData: response.data.data,
+                    betList: record.bets || [],
+                    tableLabel: record.label || 'GREEN',
+                    beforePoints: record.beforePlayPoints,
+                    afterPoints: record.afterPlayPoints,
+                    timestamp: Date.now()
+                };
+                sessionStorage.setItem('roundViewData', JSON.stringify(roundViewData));
                 sessionStorage.setItem('navigatedFromHistory', 'true');
-                navigate(navigationPath, { 
-                    state: { 
-                        roundData: response.data.data, 
-                        betList: record.bets || [],
-                        tableLabel: record.label || 'GREEN',
-                        beforePoints: record.beforePlayPoints,
-                        afterPoints: record.afterPlayPoints
-                    } 
-                });
-                
+
+                // Open in a new tab
+                const fullUrl = `${window.location.origin}${navigationPath}`;
+                window.open(fullUrl, '_blank');
+
                 console.log("round data is:", response.data.data);
                 console.log("bet list are:", record.bets);
             } else {
@@ -497,7 +502,7 @@ function GameHistory() {
                                                         {canViewRound && (
                                                             <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-600">
                                                                 <button onClick={() => handleViewGameUI(record)} disabled={!record.roundId || isModalLoading} className="items-end w-full md:w-auto px-6 py-2 text-sm font-bold text-white rounded-lg transition-all duration-200 transform shadow-lg bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 active:from-green-7M00 active:to-green-800 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:bg-blue-300 disabled:scale-100 disabled:cursor-not-allowed">
-                                                                    {isModalLoading ? 'View' : 'View'}
+                                                                    {isModalLoading ? 'Loading' : 'View'}
                                                                 </button>
                                                             </td>
                                                         )}
