@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileDown, XCircle, CheckCircle } from 'lucide-react'; // Added icons
+import { FileDown } from 'lucide-react'; // Added icons
 import ReportService from '../../services/ReportsServices';
 import UserService from '../../services/UserServices'; // Added UserService
 import { LedgerItem, LedgerParams } from '../../modals/reports';
@@ -156,14 +156,29 @@ function PointFile() {
         const response = await ReportService.getLedger(params);
 
         if (response.success && response.data) {
-            setTableData(response.data.records || []);
+            const records = response.data.records || [];
+            setTableData(records);
             setPaginationData(response.data.pagination);
-            setTotals(response.data.summary || { totalIn: 0, totalOut: 0 }); 
+
+            // Calculate totals based on old vs new points comparison
+            const calculatedTotals = records.reduce((acc, record) => {
+                const oldPoints = record.OLD_POINTS ?? 0;
+                const newPoints = record.NEW_POINTS ?? 0;
+                const inPoints = newPoints > oldPoints ? newPoints - oldPoints : 0;
+                const outPoints = oldPoints > newPoints ? oldPoints - newPoints : 0;
+
+                return {
+                    totalIn: acc.totalIn + inPoints,
+                    totalOut: acc.totalOut + outPoints
+                };
+            }, { totalIn: 0, totalOut: 0 });
+
+            setTotals(calculatedTotals);
         } else {
             setApiError(response.message || 'Failed to fetch ledger data.');
             setTableData([]);
             setPaginationData(null);
-            setTotals({ totalIn: 0, totalOut: 0 }); 
+            setTotals({ totalIn: 0, totalOut: 0 });
         }
         setIsLoading(false);
     };
@@ -317,20 +332,28 @@ function PointFile() {
                                 // --- UPDATED to wrap map in Fragment and add new Total Row ---
                                 ) : tableData.length > 0 ? (
                                     <>
-                                        {tableData.map((t, index) => ( // Use index for alternating rows
-                                            <tr key={t.TRANS_ID || index} className={index % 2 === 0 ? 'bg-white' : 'bg-green-50/50 hover:bg-green-100/50'}> {/* Use index for row style */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{t.SNO}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(t.DATE)}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.RECEIVER || <span className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full">System</span>}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{(t.OLD_POINTS ?? 0).toLocaleString()}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">{(t.IN ?? 0).toLocaleString()}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-red-500 font-semibold">{(t.OUT ?? 0).toLocaleString()}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{(t.NEW_POINTS ?? 0).toLocaleString()}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.SENDER || <span className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full">System</span>}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600">{formatTransId(t.TRANS_ID)}</td> {/* Use formatter */}
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.COMMENTS || '-'}</td>
-                                            </tr>
-                                        ))}
+                                        {tableData.map((t, index) => {
+                                            // Calculate IN and OUT based on old vs new points
+                                            const oldPoints = t.OLD_POINTS ?? 0;
+                                            const newPoints = t.NEW_POINTS ?? 0;
+                                            const inPoints = newPoints > oldPoints ? newPoints - oldPoints : 0;
+                                            const outPoints = oldPoints > newPoints ? oldPoints - newPoints : 0;
+
+                                            return (
+                                                <tr key={t.TRANS_ID || index} className={index % 2 === 0 ? 'bg-white' : 'bg-green-50/50 hover:bg-green-100/50'}> {/* Use index for row style */}
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{t.SNO}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(t.DATE)}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.RECEIVER || <span className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full">System</span>}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{oldPoints.toLocaleString()}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-semibold">{inPoints.toLocaleString()}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-red-500 font-semibold">{outPoints.toLocaleString()}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{newPoints.toLocaleString()}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.SENDER || <span className="px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-100 rounded-full">System</span>}</td>
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600">{formatTransId(t.TRANS_ID)}</td> {/* Use formatter */}
+                                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{t.COMMENTS || '-'}</td>
+                                                </tr>
+                                            );
+                                        })}
                                         
                                         {/* --- *** UPDATED TOTAL ROW *** --- */}
                                         <tr className="bg-green-100 border-t-2 border-green-300">

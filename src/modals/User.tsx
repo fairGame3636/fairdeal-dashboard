@@ -18,6 +18,10 @@ export interface UserListItem {
     admin_id?: string;
     agent_id?: string;
     subagent_id?: string;
+    currentTable: {
+        tableName: string;
+        tableType: string;
+    },
 
     // Parent Names (added by backend)
     agentName?: string;
