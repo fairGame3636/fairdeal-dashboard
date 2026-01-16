@@ -1,5 +1,5 @@
 export const APIEndpoints = {
-    BASE_URL: "http://15.206.90.221:3001",
+    BASE_URL: "https://api.thefairdeal.games",
 
     Auth: {
         LOGIN: "/auth/dashboard/login",
